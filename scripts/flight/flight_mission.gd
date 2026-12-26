@@ -12,6 +12,12 @@ const KILL_LINES: Array[String] = [
 	"That's a kill. Keep your eyes open.",
 	"Splash! He's going in.",
 ]
+## When the wingman gets the kill.
+const WINGMAN_KILL_LINES: Array[String] = [
+	"Splash one. That one's mine.",
+	"Got him! Stay on the others, Wren.",
+	"Lantern 1, bandit down.",
+]
 
 @onready var player: PlayerJet = $PlayerJet
 @onready var wingman: AIJet = $Wingman
@@ -125,10 +131,20 @@ func _on_enemy_destroyed(aircraft: Aircraft) -> void:
 		return
 	_update_objective()
 	var remaining := _remaining_enemies()
+	var by_player := aircraft.destroyed_by == player
+	var by_wingman := aircraft.destroyed_by != null and not by_player
 	if aircraft.display_name.begins_with("STORMCROW"):
-		Radio.say("LANTERN 1", "You got the Stormcrow! Wren, that's... that's going to make you famous.")
+		if by_player:
+			Radio.say("LANTERN 1", "You got the Stormcrow! Wren, that's... that's going to make you famous.")
+		elif by_wingman:
+			Radio.say("LANTERN 1", "Stormcrow's down! I got him, Wren. I actually got him.")
+		else:
+			Radio.say("LANTERN 1", "The Stormcrow's down! He flew it right in.")
 	elif randf() < 0.75:
-		Radio.say("LANTERN 1", KILL_LINES.pick_random())
+		if by_player:
+			Radio.say("LANTERN 1", KILL_LINES.pick_random())
+		elif by_wingman:
+			Radio.say("LANTERN 1", WINGMAN_KILL_LINES.pick_random())
 
 	if _wave == 1 and remaining <= 1:
 		_spawn_wave_two()

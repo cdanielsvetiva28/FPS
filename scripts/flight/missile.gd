@@ -25,6 +25,7 @@ var speed := 0.0
 var _age := 0.0
 var _exploded := false
 var _terrain: Terrain
+var _landmarks: Landmarks
 
 @onready var trail: CPUParticles3D = $Trail
 
@@ -41,6 +42,7 @@ func setup(from: Aircraft, at: Node3D, offset: Vector3) -> void:
 func _ready() -> void:
 	add_to_group("missiles")
 	_terrain = get_tree().get_first_node_in_group("terrain") as Terrain
+	_landmarks = get_tree().get_first_node_in_group("landmarks") as Landmarks
 	Game.play_sound_at(LAUNCH_SOUND, global_position, 0.0, 0.08, 1500.0)
 
 
@@ -66,6 +68,8 @@ func _process(delta: float) -> void:
 	global_position += step
 
 	if _terrain and global_position.y < _terrain.surface_at(global_position.x, global_position.z):
+		_detonate()
+	elif _landmarks and _landmarks.hits_pylon(global_position - step, global_position):
 		_detonate()
 
 

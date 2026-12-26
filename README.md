@@ -90,7 +90,7 @@ Shoot down the first wave and a second arrives with a Stormcrow ace.
   PULL UP / STALL warnings, and radio chatter subtitles
 - **World:** a rain-eroded island at dawn, with small towns; animated sea with turquoise
   shallows and shoreline foam; pine forests; soft billboard clouds; 400 m Weatherline
-  pylons with blinking beacons; wingtip vapour trails in hard turns. Rooftops are solid.
+  pylons with blinking beacons; wingtip vapour trails in hard turns. Rooftops and pylons are solid.
   See [Flight world](#flight-world)
 - **Feel:** chase and cockpit cameras, FOV widens with speed, engine sound follows
   throttle, Doppler on passing jets, smoke trails, explosions
@@ -260,7 +260,7 @@ Everything below is set on nodes in `scenes/flight/flight_test.tscn`.
   light-shaft strength.
 
 For anything a jet can hit, use `Terrain.surface_at(x, z)` (ground, sea or roof). Use
-`height_at(x, z)` for the bare ground.
+`height_at(x, z)` for the bare ground. Pylons are separate: `Landmarks.hits_pylon()`.
 
 ### Building levels
 

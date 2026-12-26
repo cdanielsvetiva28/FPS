@@ -41,6 +41,7 @@ var _flares_left := 2
 var _dodged_missiles: Array = []
 var _bullets: BulletManager
 var _terrain: Terrain
+var _landmarks: Landmarks
 
 @onready var engine_audio: AudioStreamPlayer3D = $EngineAudio
 
@@ -69,6 +70,7 @@ func _process(delta: float) -> void:
 	if _bullets == null:
 		_bullets = get_tree().get_first_node_in_group("bullets") as BulletManager
 		_terrain = get_tree().get_first_node_in_group("terrain") as Terrain
+		_landmarks = get_tree().get_first_node_in_group("landmarks") as Landmarks
 
 	_retarget_timer -= delta
 	if _retarget_timer <= 0.0 or not _target_valid():
@@ -100,6 +102,9 @@ func _process(delta: float) -> void:
 	direction = _avoid_terrain_and_edges(direction)
 	throttle = move_toward(throttle, desired_throttle, 0.5 * delta)
 	_steer(direction, delta)
+	if _hit_pylon(delta):
+		destroy()
+		return
 	if state == State.ENGAGE:
 		_attack(delta)
 
@@ -178,11 +183,30 @@ func _avoid_terrain_and_edges(direction: Vector3) -> Vector3:
 		var ground_ahead := maxf(_terrain.height_at(ahead.x, ahead.z), 0.0)
 		if global_position.y - ground_here < 350.0 or ahead.y - ground_ahead < 250.0:
 			return (flat_forward + Vector3.UP * 1.3).normalized()
+	var around := _around_pylon(flat_forward)
+	if around != Vector3.ZERO:
+		return around
 	var horizontal := Vector2(global_position.x, global_position.z)
 	if horizontal.length() > map_radius:
 		var home := Vector3(-global_position.x, 0.0, -global_position.z).normalized()
 		return (home + Vector3.UP * 0.1).normalized()
 	return direction
+
+
+## A direction that passes beside a pylon in the way, or zero if it's clear.
+func _around_pylon(flat_forward: Vector3) -> Vector3:
+	var pylon := _landmarks.nearest_pylon(global_position + forward() * speed * 1.5) if _landmarks else null
+	if pylon == null or global_position.y > _landmarks.top_of(pylon) + 80.0:
+		return Vector3.ZERO
+	var to_pylon := pylon.global_position - global_position
+	to_pylon.y = 0.0
+	var ahead := to_pylon.dot(flat_forward)
+	var right := flat_forward.cross(Vector3.UP)
+	var offset := to_pylon.dot(right)
+	if ahead < -50.0 or ahead > speed * 5.0 or absf(offset) > 160.0:
+		return Vector3.ZERO
+	var side := -1.0 if offset > 0.0 else 1.0
+	return (flat_forward + right * side + Vector3.UP * 0.3).normalized()
 
 
 func _attack(delta: float) -> void:

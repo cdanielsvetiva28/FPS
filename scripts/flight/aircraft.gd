@@ -18,6 +18,8 @@ enum Team { HALVARD, SEVRIN }
 @export var max_health := 100.0
 ## Bullets and missiles hit within this distance of the aircraft's centre.
 @export var hit_radius := 9.0
+## Half-width used against solid scenery such as pylons.
+@export var body_radius := 4.0
 ## Distance from the centreline to each wingtip, for vapour trails.
 @export var wingtip_span := 5.5
 
@@ -39,6 +41,8 @@ var speed := 200.0
 var throttle := 0.5
 var velocity := Vector3.ZERO
 var is_destroyed := false
+## Whoever landed the final hit. Null after flying into something.
+var destroyed_by: Aircraft
 
 var _afterburners: Array[Node3D] = []
 var _damage_smoke: CPUParticles3D
@@ -110,6 +114,7 @@ func take_damage(amount: float, source: Node = null) -> void:
 	damaged.emit(amount)
 	_damage_smoke.emitting = health < max_health * 0.5
 	if health <= 0.0:
+		destroyed_by = source as Aircraft if is_instance_valid(source) else null
 		destroy()
 	if is_instance_valid(source) and source.has_method("notify_hit"):
 		source.call("notify_hit", is_destroyed)
@@ -132,6 +137,12 @@ func destroy() -> void:
 ## Override for what happens to the aircraft itself (hide, free, ...).
 func _on_destroyed() -> void:
 	queue_free()
+
+
+## True if the last `delta` seconds of flight went through a pylon.
+func _hit_pylon(delta: float) -> bool:
+	var landmarks := get_tree().get_first_node_in_group("landmarks") as Landmarks
+	return landmarks != null and landmarks.hits_pylon(global_position - velocity * delta, global_position, body_radius)
 
 
 func forward() -> Vector3:

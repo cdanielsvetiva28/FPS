@@ -62,7 +62,7 @@ var gun_ammo_left := 0
 var missiles_left := 0
 var flares_left := 0
 var cockpit_view := false
-## Set when the player flies into the ground, for the mission's death message.
+## Set when the player flies into something, for the mission's death message.
 var crashed := false
 
 var _pylon_timers: Array[float] = [0.0, 0.0]
@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 	var roll := clampf(stick.x + pad.x + Input.get_axis("roll_left", "roll_right"), -1.0, 1.0)
 	fly(pitch, roll, Input.get_axis("yaw_left", "yaw_right"), delta)
 
-	_check_ground_collision()
+	_check_collisions(delta)
 	if is_destroyed:
 		return
 	_update_targeting(delta)
@@ -189,8 +189,8 @@ func _on_destroyed() -> void:
 	_lock_tone.stop()
 
 
-func _check_ground_collision() -> void:
-	if clearance() < 2.5:
+func _check_collisions(delta: float) -> void:
+	if clearance() < 2.5 or _hit_pylon(delta):
 		crashed = true
 		destroy()
 
