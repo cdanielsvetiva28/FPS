@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://shaders/atmosphere.gdshaderinc"
+
 uniform vec3 deep_color : source_color = vec3(0.02, 0.09, 0.15);
 uniform vec3 shallow_color : source_color = vec3(0.05, 0.33, 0.36);
 uniform vec3 foam_color : source_color = vec3(0.92, 0.95, 0.97);
@@ -35,5 +37,7 @@ void fragment() {
 	ALBEDO = mix(color, foam_color, foam * 0.85);
 	ROUGHNESS = mix(0.04, 0.6, foam);
 	SPECULAR = 0.6;
+	// Same haze as the land and sky, so the horizon has no seam.
+	FOG = haze_between(CAMERA_POSITION_WORLD, world);
 	ALPHA = clamp(0.7 + deep * 0.3 + foam, 0.0, 1.0);
 }

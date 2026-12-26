@@ -54,6 +54,8 @@ func _ready() -> void:
 	if model:
 		for node in model.find_children("Afterburner*", "", true, false):
 			_afterburners.append(node as Node3D)
+		for node in model.find_children("*", "VisualInstance3D", true, false):
+			(node as VisualInstance3D).layers = JetReflections.JET_LAYER
 	_damage_smoke = _make_damage_smoke()
 	add_child(_damage_smoke)
 	for side: float in [-1.0, 1.0]:

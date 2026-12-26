@@ -1,3 +1,4 @@
+class_name Forest
 extends Node3D
 ## Scatters pine forests over the terrain's lowlands, in clumps. Trees are
 ## drawn with MultiMeshes split into a grid of chunks, so far-away chunks are
@@ -17,7 +18,7 @@ func _ready() -> void:
 	var terrain := get_tree().get_first_node_in_group("terrain") as Terrain
 	if terrain == null:
 		return
-	var tree_mesh := _load_tree_mesh()
+	var tree_mesh := load_tree_mesh()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = noise_seed
 	var clumps := FastNoiseLite.new()
@@ -38,6 +39,8 @@ func _ready() -> void:
 		var x := rng.randf_range(-half, half)
 		var z := rng.randf_range(-half, half)
 		if clumps.get_noise_2d(x, z) < 0.05:
+			continue
+		if terrain.towns and terrain.towns.covers(x, z):
 			continue
 		var h := terrain.height_at(x, z)
 		if h < min_height or h > max_height:
@@ -70,7 +73,7 @@ func _ready() -> void:
 		add_child(instance)
 
 
-func _load_tree_mesh() -> Mesh:
+static func load_tree_mesh() -> Mesh:
 	var model := (load("res://assets/models/props/pine_tree.glb") as PackedScene).instantiate()
 	var mesh_instance := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var mesh := mesh_instance.mesh

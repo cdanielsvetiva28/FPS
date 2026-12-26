@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 		return
 	global_position += step
 
-	if _terrain and global_position.y < _terrain.height_at(global_position.x, global_position.z):
+	if _terrain and global_position.y < _terrain.surface_at(global_position.x, global_position.z):
 		_detonate()
 
 

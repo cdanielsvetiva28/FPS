@@ -174,6 +174,8 @@ func _draw_overlay() -> void:
 		var missile := node as Missile
 		if missile.is_tracking(player) and not camera.is_position_behind(missile.global_position):
 			var p := camera.unproject_position(missile.global_position)
+			if not Rect2(Vector2.ZERO, overlay.size).has_point(p):
+				continue  # Far off-screen the triangle's corners merge, which is an error.
 			overlay.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -8), p + Vector2(7, 6), p + Vector2(-7, 6)]), WARN_COLOR)
 
 	_draw_target_arrow(camera)

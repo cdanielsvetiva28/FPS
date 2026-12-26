@@ -13,20 +13,12 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = noise_seed
 
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_texture = load("res://assets/textures/cloud_puff.png")
-	material.albedo_color = Color(1.0, 0.98, 0.96, 0.92)
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.billboard_keep_scale = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Fade puffs out when the camera flies right through them.
-	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	material.distance_fade_min_distance = 40.0
-	material.distance_fade_max_distance = 260.0
+	# material_override, so Atmosphere can find it and add the sun and haze.
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/cloud.gdshader")
+	material.set_shader_parameter("puff", TextureTools.mipmapped("res://assets/textures/cloud_puff.png"))
+	material_override = material
 	var quad := QuadMesh.new()
-	quad.material = material
 
 	var transforms: Array[Transform3D] = []
 	for i in cloud_count:

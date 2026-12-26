@@ -64,7 +64,7 @@ func _process(delta: float) -> void:
 					bullet_hit.emit(shooter, target)
 					done = true
 					break
-		if not done and _terrain and end.y < _terrain.height_at(end.x, end.z):
+		if not done and _terrain and end.y < _terrain.surface_at(end.x, end.z):
 			done = true
 		if done:
 			_remove(i)

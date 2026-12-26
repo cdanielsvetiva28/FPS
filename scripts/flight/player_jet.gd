@@ -160,11 +160,11 @@ func is_locked() -> bool:
 	return is_instance_valid(target) and not target.is_destroyed and lock_progress >= 1.0
 
 
-## Height above whatever is below: ground or sea.
+## Height above whatever is below: ground, sea or a rooftop.
 func clearance() -> float:
 	if _terrain == null:
 		return global_position.y
-	return global_position.y - maxf(_terrain.height_at(global_position.x, global_position.z), 0.0)
+	return global_position.y - _terrain.surface_at(global_position.x, global_position.z)
 
 
 func enemies() -> Array[Aircraft]:

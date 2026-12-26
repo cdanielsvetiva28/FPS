@@ -20,6 +20,8 @@ The main menu has a **Graphics** setting (Low / Medium / High, saved between ses
 | Ambient occlusion, glow | off | on | on |
 | Indirect light (SSIL) | off | off | on |
 | Global illumination (SDFGI) and light shafts (volumetric fog) | off | off | on (ground level) |
+| Crepuscular rays, rooms behind windows (air) | off | on | on |
+| Jets reflect the island and clouds, not just the sky (air) | off | off | on |
 | Shadows | hard | soft | soft, high resolution |
 
 If the game stutters, drop to Medium first.
@@ -86,10 +88,10 @@ Shoot down the first wave and a second arrives with a Stormcrow ace.
 - **HUD:** speed, altitude, throttle, ammo, airframe health, target brackets, a lock ring
   that closes as the lock builds, an arrow to off-screen targets, radar, MISSILE /
   PULL UP / STALL warnings, and radio chatter subtitles
-- **World:** a procedural island whose terrain shader blends grass, sand, rock and snow
-  by height and slope; animated sea with turquoise shallows and shoreline foam; pine
-  forests; soft billboard clouds; 400 m Weatherline pylons with blinking beacons;
-  wingtip vapour trails in hard turns
+- **World:** a rain-eroded island at dawn, with small towns; animated sea with turquoise
+  shallows and shoreline foam; pine forests; soft billboard clouds; 400 m Weatherline
+  pylons with blinking beacons; wingtip vapour trails in hard turns. Rooftops are solid.
+  See [Flight world](#flight-world)
 - **Feel:** chase and cockpit cameras, FOV widens with speed, engine sound follows
   throttle, Doppler on passing jets, smoke trails, explosions
 
@@ -202,7 +204,12 @@ scripts/
   flight/ai_jet.gd         AI pilot for enemies and wingmen
   flight/missile.gd        Guided missile; flare.gd: decoy flares
   flight/bullet_manager.gd All cannon rounds, simulated and drawn together
-  flight/terrain.gd        Procedural island; clouds.gd, landmarks.gd
+  flight/terrain.gd        The island: loads the bake, draws it as a geometry clipmap
+  flight/terrain_bake.gd   Builds the island: noise, erosion, town sites, splat weights
+  flight/hydraulic_erosion.gd  Raindrop erosion simulation
+  flight/towns.gd          Towns; wave_function_collapse.gd is the layout solver
+  flight/atmosphere.gd     Sun, sky, haze; crepuscular_rays.gd, jet_reflections.gd
+  flight/clouds.gd         Clouds; also sea.gd, forest.gd, landmarks.gd
   flight/flight_hud.gd     Flight HUD and radio subtitles
   flight/flight_mission.gd The "First Light" test mission: waves, radio, win/lose
 assets/
@@ -210,7 +217,8 @@ assets/
   textures/                Generated PBR textures (albedo + normal maps)
   materials/               Materials for the level, guns and enemy
   sounds/                  Generated sound effects (.wav)
-shaders/                   terrain.gdshader (flight terrain), water.gdshader (sea)
+  terrain/                 The baked flight island (from tools/bake_terrain.gd)
+shaders/                   Flight terrain, sea, sky and haze, clouds, buildings, light shafts
 tools/                     Python scripts that generate textures, sounds and (via Blender) jets and props
 ```
 
@@ -229,6 +237,30 @@ these scenes and add it as a child of `Player/Head/Camera3D/WeaponHolder`.
 
 The `WeaponHolder` is scaled to 0.4, which keeps the gun from clipping through walls.
 Positions inside the weapon scenes are in normal (unscaled) units.
+
+### Flight world
+
+Everything below is set on nodes in `scenes/flight/flight_test.tscn`.
+
+- **Island shape** (`Terrain`): noise is eroded by 160,000 simulated raindrops, which carve
+  gullies and drop silt below them. This is baked into `assets/terrain/island.res`. After
+  changing the node's **Shape** settings, run
+  `godot --headless --path . --script tools/bake_terrain.gd` (about 10 seconds). If you
+  don't, the game bakes a copy the first time the level loads.
+- **Drawing it:** a geometry clipmap, six square rings of grid centred on the camera, each
+  twice as coarse as the one inside. **Ring Count** sets how far they reach.
+- **Ground layers:** a splat map holds how much grass, sand, rock and snow is at each point,
+  and the shader blends them by texture height. Change the rules in
+  `TerrainBake._splat_weights()`, then raise `VERSION` there and re-bake.
+- **Towns** (`Towns`): laid out by wave function collapse, so streets always join up and
+  every building faces one. **Layout Seed** gives new towns without a re-bake. Windows use
+  interior mapping: rooms with real parallax, drawn entirely in the shader.
+- **Time of day** (`Sun`): rotate it. Rayleigh and Mie scattering recolour the sunlight,
+  sky, haze, clouds and reflections to match. `Atmosphere` has haze, brightness and
+  light-shaft strength.
+
+For anything a jet can hit, use `Terrain.surface_at(x, z)` (ground, sea or roof). Use
+`height_at(x, z)` for the bare ground.
 
 ### Building levels
 

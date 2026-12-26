@@ -13,6 +13,6 @@ display_name = "WREN"
 doppler_tracking = 1
 fov = 70.0
 near = 0.2
-far = 20000.0
+far = 150000.0
 
 [node name="EngineAudio" type="AudioStreamPlayer" parent="."]
